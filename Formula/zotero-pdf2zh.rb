@@ -1,8 +1,8 @@
 class ZoteroPdf2zh < Formula
   desc "Zotero PDF → ZH local server"
   homepage "https://github.com/guaguastandup/zotero-pdf2zh"
-  url "https://github.com/guaguastandup/zotero-pdf2zh/releases/download/v4.2.0/server.zip"
-  sha256 "a2774a23ed40575966827019dd1115e05043d49bcc122bf9a0c9db4b3332b785"
+  url "https://github.com/guaguastandup/zotero-pdf2zh/releases/download/v4.3.0/server.zip"
+  sha256 "d68c6f2abb07f04e70532405ed92b8669a0b77c539216f371f0d6d8532d158eb"
   license "AGPL-3.0-or-later"
 
   depends_on "uv" => :build

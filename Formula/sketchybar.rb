@@ -3,7 +3,7 @@ class Sketchybar < Formula
   homepage "https://github.com/NightWatcher314/homebrew-formula"
   url "https://github.com/NightWatcher314/homebrew-formula/releases/download/sketchybar-v0.1.0/SketchyBar-0.1.0.zip"
   version "0.1.0"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "00460042ef013fbfabc43cc5bbc970f6e8d8790c38fa057f17e6743fc3068a37"
 
   env :std
   depends_on arch: :arm64
@@ -25,13 +25,7 @@ class Sketchybar < Formula
       bin.install "bin/sketchybar"
     end
 
-    # Homebrew enters the bundle if it is the only entry in the ZIP.
-    if buildpath.basename.to_s == "SketchyBar.app"
-      libexec.mkpath
-      cp_r buildpath, libexec
-    else
-      libexec.install "SketchyBar.app"
-    end
+    libexec.install "SketchyBar.app"
 
     (libexec/"start").write <<~SH
       #!/bin/bash
@@ -53,7 +47,7 @@ class Sketchybar < Formula
 
   service do
     run opt_libexec/"start"
-    environment_variables PATH: std_service_path_env
+    environment_variables PATH: std_service_path_env, LANG: "en_US.UTF-8"
     keep_alive true
     process_type :interactive
   end

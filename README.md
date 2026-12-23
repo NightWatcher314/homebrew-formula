@@ -44,6 +44,8 @@ brew install --formula NightWatcher314/formula/sketchybar
 brew services start NightWatcher314/formula/sketchybar
 ```
 
+SketchyBar 0.2.0 的 SwiftUI 前端会在保存 `~/.config/sketchybar/bar.json` 后自动重载配置。监控面板有五个标签页，目录扫描需手动启动。
+
 配合 `yabai` 使用。请在自己的 SketchyBar 配置中提供 `cpu_usage`、`memory_usage`、`battery`、`network.up`、`network.down`、`brew` 和 `github.bell` 数据项。
 
 服务在登录时启动，并设置 `SKETCHYBAR_NATIVE=1`。Lua 配置检测到 `os.getenv("SKETCHYBAR_NATIVE") == "1"` 时，请隐藏上游栏，保留数据项更新。这样登录和重启后都只显示自制 SwiftUI 栏。前端无论因何退出，服务都会在 5 秒后重新启动它，数据后端继续运行。

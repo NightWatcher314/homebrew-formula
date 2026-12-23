@@ -1,8 +1,8 @@
 class Sketchybar < Formula
   desc "SketchyBar CLI and status bar with a SwiftUI frontend"
   homepage "https://github.com/NightWatcher314/homebrew-formula"
-  url "https://github.com/NightWatcher314/homebrew-formula/releases/download/sketchybar-v0.1.4/SketchyBar-0.1.4.zip"
-  version "0.1.4"
+  url "https://github.com/NightWatcher314/homebrew-formula/releases/download/sketchybar-v0.2.0/SketchyBar-0.2.0.zip"
+  version "0.2.0"
   sha256 "ffc536d24a8fb753127f97a7ae74902295ac006de8ca822982fd35970f115ac9"
 
   env :std

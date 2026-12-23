@@ -1,8 +1,8 @@
 class Sketchybar < Formula
   desc "SketchyBar CLI and status bar with a SwiftUI frontend"
   homepage "https://github.com/NightWatcher314/homebrew-formula"
-  url "https://github.com/NightWatcher314/homebrew-formula/releases/download/sketchybar-v0.1.1/SketchyBar-0.1.1.zip"
-  version "0.1.1"
+  url "https://github.com/NightWatcher314/homebrew-formula/releases/download/sketchybar-v0.1.2/SketchyBar-0.1.2.zip"
+  version "0.1.2"
   sha256 "18890ffdc88f9c64c16f525ecba6e0b406618af6b976d8dac3eba9fe9ff50855"
 
   env :std
@@ -31,7 +31,7 @@ class Sketchybar < Formula
       #!/bin/bash
       cleanup() {
         trap '' TERM INT HUP
-        for pid in $(jobs -pr); do kill "$pid" 2>/dev/null; done
+        for pid in $(jobs -p); do kill "$pid" 2>/dev/null; done
         wait
       }
       supervise_frontend() {
@@ -40,8 +40,7 @@ class Sketchybar < Formula
         while true; do
           "#{opt_libexec}/SketchyBar.app/Contents/MacOS/SketchyBar" &
           wait "$!"
-          # Only a startup timeout should bring the frontend back.
-          [ "$?" -eq 2 ] || return 0
+          # Rate-limit every restart, including clean exits and crashes.
           sleep 5 &
           wait "$!"
         done
@@ -60,12 +59,13 @@ class Sketchybar < Formula
 
   service do
     run opt_libexec/"start"
-    environment_variables PATH: std_service_path_env, LANG: "en_US.UTF-8"
+    environment_variables PATH: std_service_path_env, LANG: "en_US.UTF-8", SKETCHYBAR_NATIVE: "1"
     keep_alive true
     process_type :interactive
   end
 
   test do
+    system "/bin/bash", "-n", libexec/"start"
     system bin/"sketchybar", "-v"
     assert_path_exists libexec/"SketchyBar.app/Contents/MacOS/SketchyBar"
   end

@@ -46,8 +46,12 @@ brew services start NightWatcher314/formula/sketchybar
 
 配合 `yabai` 使用。请在自己的 SketchyBar 配置中提供 `cpu_usage`、`memory_usage`、`battery`、`network.up`、`network.down`、`brew` 和 `github.bell` 数据项。
 
-启动时若前端等待 `yabai` 等依赖超时（退出码 2），服务会在 5 秒后重试。正常退出前端会保留原栏，后端和 CLI 继续运行，前端不会自动重启。要恢复 SwiftUI 前端，请重启服务。
+服务在登录时启动，并设置 `SKETCHYBAR_NATIVE=1`。Lua 配置检测到 `os.getenv("SKETCHYBAR_NATIVE") == "1"` 时，请隐藏上游栏，保留数据项更新。这样登录和重启后都只显示自制 SwiftUI 栏。前端无论因何退出，服务都会在 5 秒后重新启动它，数据后端继续运行。
+
+在 `skhd` 中将重启快捷键绑定到同一个 Homebrew 服务，移除其他登录项和单独启动前端或后端的命令，避免重复运行。
 
 ```bash
-brew services restart NightWatcher314/formula/sketchybar
+/opt/homebrew/bin/brew services restart NightWatcher314/formula/sketchybar
 ```
+
+要同时停止前端和后端并取消登录自启，运行 `brew services stop NightWatcher314/formula/sketchybar`。

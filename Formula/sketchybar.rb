@@ -3,7 +3,7 @@ class Sketchybar < Formula
   homepage "https://github.com/NightWatcher314/homebrew-formula"
   url "https://github.com/NightWatcher314/homebrew-formula/releases/download/sketchybar-v0.1.4/SketchyBar-0.1.4.zip"
   version "0.1.4"
-  sha256 "1242380c8468cfb5a7e3e28bcbd04b7bef8abb19974a0ff395347af59c8bcdf8"
+  sha256 "ffc536d24a8fb753127f97a7ae74902295ac006de8ca822982fd35970f115ac9"
 
   env :std
   depends_on arch: :arm64

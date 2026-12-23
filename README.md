@@ -96,4 +96,4 @@ brew services start NightWatcher314/formula/sketchybar
 {"version":1,"event":"click","action":"cpu","item":"cpu","id":"","x":120.5,"y":44.0,"shift":false,"option":false}
 ```
 
-`x` 是点击位置的 AppKit 屏幕横坐标，`y` 是栏面板底边的屏幕纵坐标。再次点击同一动作时，目标包应关闭已打开的面板。
+`x` 是点击位置的 AppKit 屏幕横坐标，`y` 是弹窗底边的屏幕纵坐标（栏顶加 8 点）。再次点击同一动作时，目标包应关闭已打开的面板。

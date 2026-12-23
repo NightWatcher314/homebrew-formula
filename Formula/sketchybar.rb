@@ -3,7 +3,7 @@ class Sketchybar < Formula
   homepage "https://github.com/NightWatcher314/homebrew-formula"
   url "https://github.com/NightWatcher314/homebrew-formula/releases/download/sketchybar-v0.3.0/SketchyBar-0.3.0.zip"
   version "0.3.0"
-  sha256 "fd2bbdfa9e2541ae4cd76ca541edc50907f13969c492cc9a397baa36bc52fa29"
+  sha256 "d030e008c36c404fdb7180a94d9cdf762d58507bfb6445e19c25a22a8c9b2902"
 
   env :std
   depends_on arch: :arm64
@@ -66,6 +66,7 @@ class Sketchybar < Formula
 
   test do
     system "/bin/bash", "-n", libexec/"start"
+    system libexec/"SketchyBar.app/Contents/MacOS/SketchyBar", "--check"
     system bin/"sketchybar", "-v"
     assert_path_exists libexec/"SketchyBar.app/Contents/MacOS/SketchyBar"
   end

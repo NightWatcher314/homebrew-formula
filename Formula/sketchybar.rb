@@ -1,8 +1,8 @@
 class Sketchybar < Formula
   desc "SketchyBar CLI and status bar with a SwiftUI frontend"
   homepage "https://github.com/NightWatcher314/homebrew-formula"
-  url "https://github.com/NightWatcher314/homebrew-formula/releases/download/sketchybar-v0.1.0/SketchyBar-0.1.0.zip"
-  version "0.1.0"
+  url "https://github.com/NightWatcher314/homebrew-formula/releases/download/sketchybar-v0.1.1/SketchyBar-0.1.1.zip"
+  version "0.1.1"
   sha256 "00460042ef013fbfabc43cc5bbc970f6e8d8790c38fa057f17e6743fc3068a37"
 
   env :std
@@ -31,15 +31,28 @@ class Sketchybar < Formula
       #!/bin/bash
       cleanup() {
         trap '' TERM INT HUP
-        jobs -pr | while read -r pid; do kill "$pid" 2>/dev/null; done
+        for pid in $(jobs -pr); do kill "$pid" 2>/dev/null; done
         wait
       }
+      supervise_frontend() {
+        trap cleanup EXIT
+        trap 'exit 0' TERM INT HUP
+        while true; do
+          "#{opt_libexec}/SketchyBar.app/Contents/MacOS/SketchyBar" &
+          wait "$!"
+          # Only a startup timeout should bring the frontend back.
+          [ "$?" -eq 2 ] || return 0
+          sleep 5 &
+          wait "$!"
+        done
+      }
+
       trap cleanup EXIT
       trap 'exit 0' TERM INT HUP
 
       "#{opt_bin}/sketchybar" &
       engine=$!
-      "#{opt_libexec}/SketchyBar.app/Contents/MacOS/SketchyBar" &
+      supervise_frontend &
       wait "$engine"
     SH
     chmod 0755, libexec/"start"

@@ -37,11 +37,17 @@ gh workflow run tests.yml --repo NightWatcher314/homebrew-formula --ref main
 
 ## SketchyBar
 
-适用于 macOS 26 及以上的 Apple Silicon Mac。此配方包含上游 SketchyBar 后端和 CLI（GPL-3.0-only）及自制 SwiftUI 前端。若已安装同名的 `felixkratz/formulae/sketchybar`，请先停止其服务并卸载该配方。
+适用于 macOS 26 及以上的 Apple Silicon Mac。SketchyBar 只需安装一个 Formula，内含上游后端和 CLI（GPL-3.0-only）及自制 SwiftUI 前端。若已安装同名的 `felixkratz/formulae/sketchybar`，请先停止其服务并卸载该配方。
 
 ```bash
 brew install --formula NightWatcher314/formula/sketchybar
 brew services start NightWatcher314/formula/sketchybar
 ```
 
-配合 `yabai` 使用。请在自己的 SketchyBar 配置中提供 `cpu_usage`、`memory_usage`、`battery`、`network.up`、`network.down`、`brew` 和 `github.bell` 数据项。退出前端后，后端和 CLI 仍可使用。
+配合 `yabai` 使用。请在自己的 SketchyBar 配置中提供 `cpu_usage`、`memory_usage`、`battery`、`network.up`、`network.down`、`brew` 和 `github.bell` 数据项。
+
+启动时若前端等待 `yabai` 等依赖超时（退出码 2），服务会在 5 秒后重试。正常退出前端会保留原栏，后端和 CLI 继续运行，前端不会自动重启。要恢复 SwiftUI 前端，请重启服务。
+
+```bash
+brew services restart NightWatcher314/formula/sketchybar
+```

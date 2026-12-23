@@ -12,7 +12,7 @@ brew tap NightWatcher314/formula
 
 当前包含 7 个 formula：
 
-- [sketchybar](#sketchybar) — SketchyBar 后端、CLI 和 SwiftUI 前端
+- [sketchybar](#sketchybar) — SketchyBar 后端、CLI 和通用 SwiftUI 宿主
 - [SbarLua](https://github.com/FelixKratz/SbarLua) — SketchyBar 的 Lua C 模块
 - [sovi](https://github.com/NightWatcher314/sovi) — Go + Bubble Tea 编写的 systemd/launchd 服务管理 TUI
 - [sysz](https://github.com/NightWatcher314/sysz) — 统一管理 Linux systemd 与 macOS launchd 服务的 fzf TUI
@@ -37,23 +37,63 @@ gh workflow run tests.yml --repo NightWatcher314/homebrew-formula --ref main
 
 ## SketchyBar
 
-适用于 macOS 26 及以上的 Apple Silicon Mac。SketchyBar 只需安装一个 Formula，内含上游后端和 CLI（GPL-3.0-only）及自制 SwiftUI 前端。若已安装同名的 `felixkratz/formulae/sketchybar`，请先停止其服务并卸载该配方。
+适用于 macOS 26 及以上的 Apple Silicon Mac。配方包含上游 SketchyBar 数据后端和 CLI（GPL-3.0-only），以及通用 SwiftUI 宿主。自 0.3.0 起，个人业务组件独立安装。宿主负责布局、渲染和事件分发，未安装组件时不会填充示例数据。
+
+**从旧版升级前，请先准备好兼容 v1 的组件包并更新配置。** 旧版内置组件已移出宿主。若装有同名的 `felixkratz/formulae/sketchybar`，请先停止其服务并卸载该配方。
 
 ```bash
 brew install --formula NightWatcher314/formula/sketchybar
 brew services start NightWatcher314/formula/sketchybar
 ```
 
-SketchyBar 0.2.0 的 SwiftUI 前端会在保存 `~/.config/sketchybar/bar.json` 后自动重载配置。监控面板有五个标签页，目录扫描需手动启动。
+服务在登录时启动，并设置 `SKETCHYBAR_NATIVE=1`。上游配置可据此隐藏原生栏，保留数据项更新。宿主退出后，服务会在 5 秒后重新启动它，数据后端继续运行。使用 `brew services restart NightWatcher314/formula/sketchybar` 重启服务，或用 `brew services stop NightWatcher314/formula/sketchybar` 停止两者并取消登录自启。
 
-配合 `yabai` 使用。请在自己的 SketchyBar 配置中提供 `cpu_usage`、`memory_usage`、`battery`、`network.up`、`network.down`、`brew` 和 `github.bell` 数据项。
+### 配置
 
-服务在登录时启动，并设置 `SKETCHYBAR_NATIVE=1`。Lua 配置检测到 `os.getenv("SKETCHYBAR_NATIVE") == "1"` 时，请隐藏上游栏，保留数据项更新。这样登录和重启后都只显示自制 SwiftUI 栏。前端无论因何退出，服务都会在 5 秒后重新启动它，数据后端继续运行。
+在 `~/.config/sketchybar/bar.json` 中保留原有的 `left`、`center`、`right` 分组和 `style`、`dark`、`light` 样式设置，新增 `providers`。每个包的可执行文件放在 `~/.local/lib/sketchybar/widgets/<id>`。以下示例假设已安装 `hud` 和 `desktop` 两个包。
 
-在 `skhd` 中将重启快捷键绑定到同一个 Homebrew 服务，移除其他登录项和单独启动前端或后端的命令，避免重复运行。
-
-```bash
-/opt/homebrew/bin/brew services restart NightWatcher314/formula/sketchybar
+```json
+{
+  "providers": ["hud", "desktop"],
+  "left": [[{"type": "cpu"}, {"type": "divider"}, {"type": "disk"}]],
+  "center": [[{"type": "spaces"}]],
+  "right": [[{"type": "clock", "click": "none"}]]
+}
 ```
 
-要同时停止前端和后端并取消登录自启，运行 `brew services stop NightWatcher314/formula/sketchybar`。
+`type` 是组件包提供的任意字符串键，`divider` 为宿主内置分隔符。`click` 可改绑到任意包声明的动作，设为 `"none"` 禁用点击。
+
+### 组件接口 v1
+
+宿主直接启动每个包的可执行文件，每包一个进程，不经过 shell。双方通过 UTF-8 JSON Lines 通信，每行一个 JSON 对象。包从 stdout 发出完整快照，从 stdin 读取事件，读到 EOF 时自行退出。
+
+```json
+{"version":1,"actions":["cpu","disk"],"items":{"cpu":[{"kind":"metric","title":"CPU","text":"38%","color":"0xff9ece6a","trace":[12,38],"action":"cpu"}],"disk":[{"kind":"text","text":"42 GB"}]}}
+```
+
+`items` 中每个键都对应一个数组。数组元素只有 `kind` 必填，可附加 `help` 提示。快照中的颜色均为 `0xAARRGGBB` 字符串。
+
+| kind | 显示方式与字段 |
+| --- | --- |
+| `metric` | 标题 `title`、数值 `text` 和趋势 `trace` |
+| `pair` | 上下行分别用 `title`、`text`，箭头用 `prefix`、`suffix`（如 ↑、↓）。对应颜色为 `titleColor`、`color`、`prefixColor`、`suffixColor` |
+| `counter` | 图标 `symbol`、`iconColor` 和数值 `text`、`color` |
+| `symbol` | 图标 `symbol` |
+| `clock` | 宿主通过 `TimelineView` 更新时钟 |
+| `tile` | 每个元素独立显示为胶囊。放在中间区域第一组时，该组单独居中 |
+| `app` | 显示 `text`，通过 `pid`（Int32）获取应用图标 |
+| `text` | 显示 `text` |
+
+例如，桌面组件可以为每个胶囊提供独立的标识和右键菜单。
+
+```json
+{"version":1,"actions":["space","spaceSearch"],"items":{"spaces":[{"kind":"tile","id":"1","text":"1","selected":true,"glyphs":[":zen_browser:"],"font":"NightSpaceIcons","action":"space","context":"spaceSearch","contextTitle":"查看桌面 1 的窗口"}]}}
+```
+
+左键动作按 `item.click ?? cell.action ?? item.type` 选择，右键菜单用 `contextTitle` 显示标题并触发 `context` 动作。宿主根据各包的 `actions` 找到目标包，向其他包发送 `{"version":1,"event":"hide"}`，向目标包发送点击事件。
+
+```json
+{"version":1,"event":"click","action":"cpu","item":"cpu","id":"","x":120.5,"y":44.0,"shift":false,"option":false}
+```
+
+`x` 是点击位置的 AppKit 屏幕横坐标，`y` 是栏面板底边的屏幕纵坐标。再次点击同一动作时，目标包应关闭已打开的面板。

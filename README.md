@@ -5,12 +5,24 @@
 ## 使用方式
 
 ```bash
-brew tap NightWatcher314/homebrew-formula
+brew tap NightWatcher314/formula
 ```
 
 ## 目前包含
 
-当前包含 9 个 formula：
+当前包含 6 个 formula 和 1 个 cask。
+
+### SketchyBar（cask）
+
+SwiftUI 前端，适用于 macOS 26 及以上的 Apple Silicon Mac。与 `felixkratz/formulae/sketchybar` 和 `yabai` 一起使用。安装时用完整名称和 `--cask` 区分同名 formula。
+
+```bash
+brew install --cask NightWatcher314/formula/sketchybar
+```
+
+请在自己的 SketchyBar 配置中提供 `cpu_usage`、`memory_usage`、`battery`、`network.up`、`network.down`、`brew` 和 `github.bell` 数据项。
+
+### Formula
 
 - [SbarLua](https://github.com/FelixKratz/SbarLua) — SketchyBar 的 Lua C 模块
 - [sovi](https://github.com/NightWatcher314/sovi) — Go + Bubble Tea 编写的 systemd/launchd 服务管理 TUI

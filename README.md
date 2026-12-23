@@ -10,20 +10,9 @@ brew tap NightWatcher314/formula
 
 ## 目前包含
 
-当前包含 6 个 formula 和 1 个 cask。
+当前包含 7 个 formula：
 
-### SketchyBar（cask）
-
-SwiftUI 前端，适用于 macOS 26 及以上的 Apple Silicon Mac。与 `felixkratz/formulae/sketchybar` 和 `yabai` 一起使用。安装时用完整名称和 `--cask` 区分同名 formula。
-
-```bash
-brew install --cask NightWatcher314/formula/sketchybar
-```
-
-请在自己的 SketchyBar 配置中提供 `cpu_usage`、`memory_usage`、`battery`、`network.up`、`network.down`、`brew` 和 `github.bell` 数据项。
-
-### Formula
-
+- [sketchybar](#sketchybar) — SketchyBar 后端、CLI 和 SwiftUI 前端
 - [SbarLua](https://github.com/FelixKratz/SbarLua) — SketchyBar 的 Lua C 模块
 - [sovi](https://github.com/NightWatcher314/sovi) — Go + Bubble Tea 编写的 systemd/launchd 服务管理 TUI
 - [sysz](https://github.com/NightWatcher314/sysz) — 统一管理 Linux systemd 与 macOS launchd 服务的 fzf TUI
@@ -45,3 +34,14 @@ gh workflow run tests.yml --repo NightWatcher314/homebrew-formula --ref main
 ```
 
 该入口固定在上述四个目标重新构建、安装并测试 PDF2Zh，要求实际生成 bottle tarball 和 JSON 元数据，上传 artifacts；不会自动发布或替换现有 bottle。预览 runner 的失败也会使验证失败，不以跳过代替支持。
+
+## SketchyBar
+
+适用于 macOS 26 及以上的 Apple Silicon Mac。此配方包含上游 SketchyBar 后端和 CLI（GPL-3.0-only）及自制 SwiftUI 前端。若已安装同名的 `felixkratz/formulae/sketchybar`，请先停止其服务并卸载该配方。
+
+```bash
+brew install --formula NightWatcher314/formula/sketchybar
+brew services start NightWatcher314/formula/sketchybar
+```
+
+配合 `yabai` 使用。请在自己的 SketchyBar 配置中提供 `cpu_usage`、`memory_usage`、`battery`、`network.up`、`network.down`、`brew` 和 `github.bell` 数据项。退出前端后，后端和 CLI 仍可使用。

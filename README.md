@@ -97,3 +97,41 @@ brew services start NightWatcher314/formula/sketchybar
 ```
 
 `x` 是点击位置的 AppKit 屏幕横坐标，`y` 是弹窗底边的屏幕纵坐标（栏顶加 8 点）。再次点击同一动作时，目标包应关闭已打开的面板。
+
+### 可选主题（组件接口 v1）
+
+从 0.3.1 起，每个快照都可以在顶层提供 `theme` 对象。宿主按 `providers` 的配置顺序选取第一个提供 `theme` 的包，只用该对象中给出的字段覆盖 `bar.json` 的对应主题设置。缺失的字段沿用原有配置。所有包都省略 `theme` 时，样式行为与旧版一致。
+
+```json
+{"version":1,"actions":[],"items":{},"theme":{"appearance":"dark","surface":"0xcc24283b","border":"0xff414868","radius":8}}
+```
+
+`theme` 中的字段均可省略。
+
+| 字段 | 取值 |
+| --- | --- |
+| `appearance` | `"dark"` 或 `"light"` |
+| `ink`、`surface`、`border`、`selectedSurface`、`selectedBorder`、`selectedInk`、`muted`、`divider`、`accent` | `0xAARRGGBB` 颜色字符串。若沿用 SketchyBar 配色，`surface` 直接使用 `SB_BACKGROUND_1` 自带的透明度，`border` 对应 `SB_BACKGROUND_2` |
+| `radius`、`borderWidth` | 数字 |
+| `font`、`font2`、`titleStyle`、`valueStyle` | 字符串 |
+
+### 个人组件包的主题文件
+
+个人组件包从 `themes/<id>.json` 读取主题。新增主题只需添加一个配置文件，无需重新编译或发版。文件中的 `theme` 使用上表字段，组件包可根据 `palette` 推导缺省值。主题可直接提供名称 `name`、排序值 `order` 和色板预览 `swatch`，也可交由组件包根据调色板自动生成。
+
+```json
+{
+  "name": "夜色",
+  "order": 1,
+  "theme": {"appearance": "dark", "surface": "0xcc24283b", "border": "0xff414868"},
+  "palette": {
+    "bg": "0xff1a1b26", "surface": "0xff24283b", "overlay": "0xff414868",
+    "fg": "0xffc0caf5", "grey": "0xff565f89",
+    "red": "0xfff7768e", "orange": "0xffff9e64", "yellow": "0xffe0af68",
+    "green": "0xff9ece6a", "blue": "0xff7aa2f7", "magenta": "0xffbb9af7",
+    "purple": "0xff9d7cd8", "cyan": "0xff7dcfff"
+  },
+  "brewMuted": true,
+  "popupBorder": "0xff414868"
+}
+```

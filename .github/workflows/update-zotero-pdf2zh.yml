@@ -107,6 +107,7 @@ jobs:
 
           sed -i "s|url \".*\"|url \"${URL}\"|" Formula/zotero-pdf2zh.rb
           sed -i "s|sha256 \".*\"|sha256 \"${SHA256}\"|" Formula/zotero-pdf2zh.rb
+          sed -i '/^  revision [0-9]*$/d' Formula/zotero-pdf2zh.rb
         fi
 
         if [ "$README_VERSION" != "$LATEST_VERSION" ]; then

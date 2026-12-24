@@ -4,10 +4,13 @@ class ZoteroPdf2zh < Formula
   url "https://github.com/guaguastandup/zotero-pdf2zh/releases/download/v4.3.6/server.zip"
   sha256 "214be19874e3ce8ddefc16f1a8743e49c96ba5bf941099d937379be2e069d3b7"
   license "AGPL-3.0-or-later"
+  revision 1
 
   depends_on "uv" => :build
   depends_on "python@3.12"
   depends_on "spatialindex"
+
+  preserve_rpath
 
   def install
     libexec.install Dir["*"]
@@ -73,6 +76,15 @@ class ZoteroPdf2zh < Formula
     chmod 0755, bin/"zotero-pdf2zh"
   end
 
+  def caveats
+    <<~EOS
+      The service listens on port 47700:
+        brew services start #{name}
+      Data and config are stored in:
+        #{var}/zotero-pdf2zh
+    EOS
+  end
+
   service do
     run [opt_bin/"zotero-pdf2zh", "--port", "47700"]
     keep_alive true
@@ -85,5 +97,14 @@ class ZoteroPdf2zh < Formula
     ENV["ZOTERO_PDF2ZH_DATA"] = testpath/"data"
 
     system bin/"zotero-pdf2zh", "--help"
+
+    # Load the native extensions that macOS kills on an invalid code signature.
+    system libexec/"venv/bin/python", "-c", <<~PYTHON
+      import pymupdf
+      import jiter
+      import lxml.etree
+      import pdf2zh_next
+      from cryptography.hazmat.bindings import _rust
+    PYTHON
   end
 end
